@@ -5,9 +5,9 @@
     "af": "Vee koop-tydgleuf uit"
   },
   "titleFormatted": {
-    "en": "Clear Buy [[slot]]",
-    "nl": "Koop [[slot]] wissen",
-    "af": "Vee koop [[slot]] uit"
+    "en": "Clear [[slot]]",
+    "nl": "[[slot]] wissen",
+    "af": "Vee [[slot]] uit"
   },
   "hint": {
     "en": "Removes the slot. Grid charging turns off when no Buy slots are left.",
@@ -24,14 +24,14 @@
       "type": "autocomplete",
       "name": "slot",
       "title": {
-        "en": "Slot",
-        "nl": "Tijdslot",
-        "af": "Tydgleuf"
+        "en": "Buy slot",
+        "nl": "Koop-tijdslot",
+        "af": "Koop-tydgleuf"
       },
       "placeholder": {
-        "en": "Slot 1",
-        "nl": "Tijdslot 1",
-        "af": "Tydgleuf 1"
+        "en": "Buy slot 1",
+        "nl": "Koop-tijdslot 1",
+        "af": "Koop-tydgleuf 1"
       }
     }
   ]

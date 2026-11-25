@@ -5,9 +5,9 @@
     "af": "Stel koop-tydgleuf met teiken"
   },
   "titleFormatted": {
-    "en": "Set Buy [[slot]] to [[start]]–[[end]], charge to [[target]]%",
-    "nl": "Koop [[slot]] instellen op [[start]]–[[end]], laden tot [[target]]%",
-    "af": "Stel koop [[slot]] op [[start]]–[[end]], laai tot [[target]]%"
+    "en": "Set [[slot]] to [[start]]–[[end]], charge to [[target]]%",
+    "nl": "[[slot]] instellen op [[start]]–[[end]], laden tot [[target]]%",
+    "af": "Stel [[slot]] op [[start]]–[[end]], laai tot [[target]]%"
   },
   "hint": {
     "en": "Charges the battery from the grid in this window, up to the target.",
@@ -24,14 +24,14 @@
       "type": "autocomplete",
       "name": "slot",
       "title": {
-        "en": "Slot",
-        "nl": "Tijdslot",
-        "af": "Tydgleuf"
+        "en": "Buy slot",
+        "nl": "Koop-tijdslot",
+        "af": "Koop-tydgleuf"
       },
       "placeholder": {
-        "en": "Slot 1",
-        "nl": "Tijdslot 1",
-        "af": "Tydgleuf 1"
+        "en": "Buy slot 1",
+        "nl": "Koop-tijdslot 1",
+        "af": "Koop-tydgleuf 1"
       }
     },
     {

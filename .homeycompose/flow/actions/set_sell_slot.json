@@ -5,9 +5,9 @@
     "af": "Stel verkoop-tydgleuf"
   },
   "titleFormatted": {
-    "en": "Set Sell [[slot]] to [[start]]–[[end]]",
-    "nl": "Verkoop [[slot]] instellen op [[start]]–[[end]]",
-    "af": "Stel verkoop [[slot]] op [[start]]–[[end]]"
+    "en": "Set [[slot]] to [[start]]–[[end]]",
+    "nl": "[[slot]] instellen op [[start]]–[[end]]",
+    "af": "Stel [[slot]] op [[start]]–[[end]]"
   },
   "hint": {
     "en": "Exports battery power to the grid in this window, like a Sell slot in the GivEnergy app. Stops at the battery reserve.",
@@ -24,14 +24,14 @@
       "type": "autocomplete",
       "name": "slot",
       "title": {
-        "en": "Slot",
-        "nl": "Tijdslot",
-        "af": "Tydgleuf"
+        "en": "Sell slot",
+        "nl": "Verkoop-tijdslot",
+        "af": "Verkoop-tydgleuf"
       },
       "placeholder": {
-        "en": "Slot 1",
-        "nl": "Tijdslot 1",
-        "af": "Tydgleuf 1"
+        "en": "Sell slot 1",
+        "nl": "Verkoop-tijdslot 1",
+        "af": "Verkoop-tydgleuf 1"
       }
     },
     {

@@ -38,5 +38,10 @@
   },
   "notifications": {
     "deprecatedCards": "GivEnergy 2.0: some flow cards are now **deprecated** and will be removed in version 3 of the app. Your flows still work. Look for cards marked **(deprecated)** and replace them with the new Buy, Sell and Pause cards; each card's hint names its replacement."
+  },
+  "flow": {
+    "buySlot": "Buy slot __n__",
+    "sellSlot": "Sell slot __n__",
+    "emptySlot": "Empty"
   }
 }
