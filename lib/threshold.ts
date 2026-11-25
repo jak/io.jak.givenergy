@@ -18,7 +18,8 @@ export interface Crossing {
 
 export interface Metric {
   /** Capability id; card ids are `<id>_rose_above`, `<id>_dropped_below`, `<id>_above`. */
-  id: 'grid_voltage' | 'grid_frequency' | 'load_power' | 'grid_power' | 'battery_runtime_minutes';
+  id: 'grid_voltage' | 'grid_frequency' | 'load_power' | 'grid_power'
+    | 'battery_runtime_hours' | 'battery_charge_hours';
   /** Name of the threshold arg in the card JSON. */
   argName: string;
   /** Whether an `<id>_above` condition card exists. */
@@ -32,7 +33,8 @@ export const METRICS: readonly Metric[] = [
   { id: 'grid_frequency', argName: 'frequency', hasCondition: false },
   { id: 'load_power', argName: 'power', hasCondition: true },
   { id: 'grid_power', argName: 'power', hasCondition: true },
-  { id: 'battery_runtime_minutes', argName: 'minutes', hasCondition: true },
+  { id: 'battery_runtime_hours', argName: 'hours', hasCondition: true },
+  { id: 'battery_charge_hours', argName: 'hours', hasCondition: true },
 ];
 
 export function isAbove(value: number, threshold: number): boolean {

@@ -1,0 +1,24 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Time Until Charged",
+    "nl": "Tijd tot opgeladen",
+    "af": "Tyd tot gelaai"
+  },
+  "units": {
+    "en": "h",
+    "nl": "u",
+    "af": "h"
+  },
+  "insights": true,
+  "desc": {
+    "en": "Estimated time until the battery is full at the recent charge rate. No value while not charging.",
+    "nl": "Geschatte tijd tot de batterij vol is bij het recente laadvermogen. Geen waarde als de batterij niet laadt.",
+    "af": "Geskatte tyd totdat die battery vol is teen die onlangse laaitempo. Geen waarde as dit nie laai nie."
+  },
+  "chartType": "stepLine",
+  "decimals": 1,
+  "getable": true,
+  "setable": false,
+  "icon": "/assets/capabilities/battery.svg"
+}

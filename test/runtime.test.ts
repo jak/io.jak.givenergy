@@ -1,45 +1,47 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PowerAverage, capacityKwh, estimateRuntime, formatEmptyAt,
+  PowerAverage, capacityKwh, timeToEmpty, timeToFull, formatAt,
 } from '../lib/runtime.ts';
 
 const MIN = 60_000;
 
-test('PowerAverage is the mean of samples within the window', () => {
+test('PowerAverage: mean discharge of the samples within the window', () => {
   const avg = new PowerAverage(15 * MIN);
-  assert.equal(avg.average(), null, 'no samples');
+  assert.equal(avg.average('discharge'), null, 'no samples');
   avg.add(0, 1000);
   avg.add(MIN, 2000);
   avg.add(2 * MIN, 3000);
-  assert.equal(avg.average(), 2000);
+  assert.equal(avg.average('discharge'), 2000);
 });
 
-test('PowerAverage drops samples older than the window', () => {
+test('PowerAverage: drops samples older than the window', () => {
   const avg = new PowerAverage(15 * MIN);
   avg.add(0, 9000);
   avg.add(10 * MIN, 1000);
   avg.add(16 * MIN, 2000);
-  assert.equal(avg.average(), 1500, 'the t=0 sample is outside 16min - 15min');
+  assert.equal(avg.average('discharge'), 1500, 'the t=0 sample is outside 16min - 15min');
 });
 
-test('PowerAverage averages only discharge samples', () => {
+test('PowerAverage: each direction averages only its own samples, as a positive rate', () => {
   const avg = new PowerAverage(15 * MIN);
   avg.add(0, -3000);
   avg.add(MIN, 0);
-  assert.equal(avg.average(), null, 'charging and idle only');
+  assert.equal(avg.average('discharge'), null, 'charging and idle only');
+  assert.equal(avg.average('charge'), 3000);
   avg.add(2 * MIN, 500);
   avg.add(3 * MIN, 700);
-  assert.equal(avg.average(), 600, 'charging samples do not drag the rate down');
+  assert.equal(avg.average('discharge'), 600, 'charging samples do not drag the discharge rate down');
+  assert.equal(avg.average('charge'), 3000, 'discharge samples do not drag the charge rate down');
 });
 
-test('PowerAverage setWindow keeps samples and applies to the next add', () => {
+test('PowerAverage: setWindow keeps samples and applies to the next add', () => {
   const avg = new PowerAverage(15 * MIN);
   avg.add(0, 3000);
   avg.add(10 * MIN, 1000);
   avg.setWindow(5 * MIN);
   avg.add(12 * MIN, 2000);
-  assert.equal(avg.average(), 1500, 'the t=0 sample is outside the new 5 min window');
+  assert.equal(avg.average('discharge'), 1500, 'the t=0 sample is outside the new 5 min window');
 });
 
 test('capacityKwh: low-voltage is HR 55 Ah at 51.2 V (16 LFP cells)', () => {
@@ -66,51 +68,68 @@ test('capacityKwh: unknown is null', () => {
 });
 
 const NOW = Date.UTC(2026, 10, 25, 12, 0);
-const base = {
+const draining = {
   soc: 54, reserve: 4, capacityKwh: 10, currentW: 1000, averageW: 1000, now: NOW,
 };
 
-test('estimateRuntime: energy above the reserve at the average rate', () => {
+test('timeToEmpty: energy above the reserve at the average discharge', () => {
   // 10 kWh x 50% = 5000 Wh at 1000 W = 5 h
-  const r = estimateRuntime(base);
-  assert.deepEqual(r, { minutes: 300, hours: 5, emptyAt: new Date(NOW + 300 * MIN) });
+  assert.deepEqual(timeToEmpty(draining), { hours: 5, at: new Date(NOW + 300 * MIN) });
 });
 
-test('estimateRuntime: uses the average, not the current power', () => {
-  assert.equal(estimateRuntime({ ...base, currentW: 5000, averageW: 2000 })?.minutes, 150);
+test('timeToEmpty: uses the average, not the current power', () => {
+  assert.equal(timeToEmpty({ ...draining, currentW: 5000, averageW: 2000 })?.hours, 2.5);
 });
 
-test('estimateRuntime: hours rounded to 1 decimal', () => {
-  assert.equal(estimateRuntime({ ...base, averageW: 1234 })?.hours, 4.1);
-  assert.equal(estimateRuntime({ ...base, averageW: 1234 })?.minutes, 243);
+test('timeToEmpty: hours to 1 decimal, time to the minute', () => {
+  // 5000 Wh / 1234 W = 4.052 h = 243.1 min
+  assert.deepEqual(timeToEmpty({ ...draining, averageW: 1234 }), { hours: 4.1, at: new Date(NOW + 243 * MIN) });
 });
 
-test('estimateRuntime: null when not discharging now', () => {
-  assert.equal(estimateRuntime({ ...base, currentW: 0 }), null);
-  assert.equal(estimateRuntime({ ...base, currentW: -500 }), null);
+test('timeToEmpty: null when not discharging now', () => {
+  assert.equal(timeToEmpty({ ...draining, currentW: 0 }), null);
+  assert.equal(timeToEmpty({ ...draining, currentW: -500 }), null);
 });
 
-test('estimateRuntime: null when the average is not a net discharge', () => {
-  assert.equal(estimateRuntime({ ...base, averageW: 0 }), null);
-  assert.equal(estimateRuntime({ ...base, averageW: -100 }), null);
-  assert.equal(estimateRuntime({ ...base, averageW: null }), null);
+test('timeToEmpty: null without an average discharge or capacity', () => {
+  assert.equal(timeToEmpty({ ...draining, averageW: null }), null);
+  assert.equal(timeToEmpty({ ...draining, capacityKwh: null }), null);
 });
 
-test('estimateRuntime: null when capacity unknown', () => {
-  assert.equal(estimateRuntime({ ...base, capacityKwh: null }), null);
+test('timeToEmpty: zero at or below the reserve (e.g. force discharge)', () => {
+  assert.equal(timeToEmpty({ ...draining, soc: 4 })?.hours, 0);
+  assert.equal(timeToEmpty({ ...draining, soc: 2 })?.hours, 0);
 });
 
-test('estimateRuntime: zero at or below the reserve (e.g. force discharge)', () => {
-  assert.equal(estimateRuntime({ ...base, soc: 4 })?.minutes, 0);
-  assert.equal(estimateRuntime({ ...base, soc: 2 })?.minutes, 0);
+const charging = {
+  soc: 66, capacityKwh: 10, currentW: -3400, averageW: 3400, now: NOW,
+};
+
+test('timeToFull: energy up to 100% at the average charge', () => {
+  // 10 kWh x 34% = 3400 Wh at 3400 W = 1 h
+  assert.deepEqual(timeToFull(charging), { hours: 1, at: new Date(NOW + 60 * MIN) });
 });
 
-test('formatEmptyAt: weekday and time within 6 days, in the given timezone', () => {
+test('timeToFull: null when not charging now', () => {
+  assert.equal(timeToFull({ ...charging, currentW: 0 }), null);
+  assert.equal(timeToFull({ ...charging, currentW: 800 }), null);
+});
+
+test('timeToFull: null without an average charge or capacity', () => {
+  assert.equal(timeToFull({ ...charging, averageW: null }), null);
+  assert.equal(timeToFull({ ...charging, capacityKwh: null }), null);
+});
+
+test('timeToFull: zero when full', () => {
+  assert.equal(timeToFull({ ...charging, soc: 100 })?.hours, 0);
+});
+
+test('formatAt: weekday and time within 6 days, in the given timezone', () => {
   // 2026-11-25 is a Wednesday; London is UTC in November
-  assert.equal(formatEmptyAt(new Date(Date.UTC(2026, 10, 25, 18, 42)), NOW, 'Europe/London', 'en'), 'Wed 18:42');
-  assert.equal(formatEmptyAt(new Date(Date.UTC(2026, 10, 25, 18, 42)), NOW, 'Europe/Amsterdam', 'en'), 'Wed 19:42');
+  assert.equal(formatAt(new Date(Date.UTC(2026, 10, 25, 18, 42)), NOW, 'Europe/London', 'en'), 'Wed 18:42');
+  assert.equal(formatAt(new Date(Date.UTC(2026, 10, 25, 18, 42)), NOW, 'Europe/Amsterdam', 'en'), 'Wed 19:42');
 });
 
-test('formatEmptyAt: adds the date 6 or more days away', () => {
-  assert.equal(formatEmptyAt(new Date(Date.UTC(2026, 11, 2, 2, 10)), NOW, 'Europe/London', 'en'), 'Wed 2 Dec 02:10');
+test('formatAt: adds the date 6 or more days away', () => {
+  assert.equal(formatAt(new Date(Date.UTC(2026, 11, 2, 2, 10)), NOW, 'Europe/London', 'en'), 'Wed 2 Dec 02:10');
 });

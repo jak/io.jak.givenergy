@@ -14,8 +14,9 @@
     "battery_charge_energy_today",
     "battery_discharge_energy_today",
     "battery_runtime_hours",
-    "battery_runtime_minutes",
-    "battery_empty_at"
+    "battery_empty_at",
+    "battery_charge_hours",
+    "battery_full_at"
   ],
   "capabilitiesOptions": {
     "measure_power": {
@@ -60,9 +61,9 @@
     {
       "type": "group",
       "label": {
-        "en": "Time remaining estimate",
-        "nl": "Schatting resterende tijd",
-        "af": "Skatting van oorblywende tyd"
+        "en": "Time estimates",
+        "nl": "Tijdschattingen",
+        "af": "Tydskattings"
       },
       "children": [
         {
@@ -80,9 +81,9 @@
             "en": "min"
           },
           "hint": {
-            "en": "The estimate uses the average discharge over this many minutes. Shorter reacts faster; longer is steadier.",
-            "nl": "De schatting gebruikt het gemiddelde ontlaadvermogen over zoveel minuten. Korter reageert sneller; langer is stabieler.",
-            "af": "Die skatting gebruik die gemiddelde ontlading oor soveel minute. Korter reageer vinniger; langer is bestendiger."
+            "en": "The time remaining and time until charged use the average power over this many minutes. Shorter reacts faster; longer is steadier.",
+            "nl": "De resterende tijd en de tijd tot opgeladen gebruiken het gemiddelde vermogen over zoveel minuten. Korter reageert sneller; langer is stabieler.",
+            "af": "Die oorblywende tyd en die tyd tot gelaai gebruik die gemiddelde krag oor soveel minute. Korter reageer vinniger; langer is bestendiger."
           }
         },
         {

@@ -1,0 +1,17 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Battery Full At",
+    "nl": "Batterij vol om",
+    "af": "Battery vol om"
+  },
+  "desc": {
+    "en": "Estimated day and time the battery is full. No value while not charging.",
+    "nl": "Geschatte dag en tijd waarop de batterij vol is. Geen waarde als de batterij niet laadt.",
+    "af": "Geskatte dag en tyd wanneer die battery vol is. Geen waarde as dit nie laai nie."
+  },
+  "insights": false,
+  "getable": true,
+  "setable": false,
+  "icon": "/assets/capabilities/battery.svg"
+}

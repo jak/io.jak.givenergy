@@ -1,13 +1,13 @@
 {
   "title": {
-    "en": "Battery time remaining dropped below a value",
-    "nl": "Resterende batterijtijd daalde onder een waarde",
-    "af": "Oorblywende batterytyd het onder 'n waarde gedaal"
+    "en": "Battery time remaining rose above a value",
+    "nl": "Resterende batterijtijd steeg boven een waarde",
+    "af": "Oorblywende batterytyd het bo 'n waarde gestyg"
   },
   "titleFormatted": {
-    "en": "Battery time remaining dropped below [[minutes]] minutes",
-    "nl": "Resterende batterijtijd daalde onder [[minutes]] minuten",
-    "af": "Oorblywende batterytyd het onder [[minutes]] minute gedaal"
+    "en": "Battery time remaining rose above [[hours]] hours",
+    "nl": "Resterende batterijtijd steeg boven [[hours]] uur",
+    "af": "Oorblywende batterytyd het bo [[hours]] uur gestyg"
   },
   "hint": {
     "en": "Estimated time until the battery reaches its reserve, from the average discharge over the battery's averaging window. Only while discharging.",
@@ -21,21 +21,21 @@
       "filter": "driver_id=battery"
     },
     {
-      "name": "minutes",
+      "name": "hours",
       "type": "number",
       "title": {
-        "en": "Minutes",
-        "nl": "Minuten",
-        "af": "Minute"
+        "en": "Hours",
+        "nl": "Uren",
+        "af": "Ure"
       },
       "placeholder": {
-        "en": "e.g. 60",
-        "nl": "bijv. 60",
-        "af": "bv. 60"
+        "en": "e.g. 1.5",
+        "nl": "bijv. 1,5",
+        "af": "bv. 1,5"
       },
       "min": 0,
-      "max": 100000,
-      "step": 1
+      "max": 1000,
+      "step": 0.1
     }
   ],
   "tokens": [
@@ -43,21 +43,11 @@
       "name": "value",
       "type": "number",
       "title": {
-        "en": "Minutes remaining",
-        "nl": "Resterende minuten",
-        "af": "Oorblywende minute"
-      },
-      "example": 45
-    },
-    {
-      "name": "hours",
-      "type": "number",
-      "title": {
         "en": "Hours remaining",
         "nl": "Resterende uren",
         "af": "Oorblywende ure"
       },
-      "example": 0.8
+      "example": 1.5
     },
     {
       "name": "empty_at",

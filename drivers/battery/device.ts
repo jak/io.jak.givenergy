@@ -6,7 +6,7 @@ import type { Inverter as GivEnergyInverter, InverterSnapshot } from '../../lib/
 import { syncStore } from '../../lib/store';
 import { userMessage } from '../../lib/errors';
 import {
-  PowerAverage, capacityKwh, estimateRuntime, formatEmptyAt, type Runtime,
+  PowerAverage, capacityKwh, timeToEmpty, timeToFull, formatAt, type Estimate,
 } from '../../lib/runtime';
 import { ThresholdTracker } from '../../lib/threshold';
 
@@ -22,18 +22,20 @@ module.exports = class BatteryDevice extends Homey.Device {
   private inverter?: GivEnergyInverter;
   private dataHandler?: (snapshot: InverterSnapshot) => void;
   private lostHandler?: (err: unknown) => void;
-  private discharge = new PowerAverage(DEFAULT_WINDOW_MIN * MINUTE_MS);
-  private runtime: Runtime | null = null;
+  private power = new PowerAverage(DEFAULT_WINDOW_MIN * MINUTE_MS);
+  /** Formatted empty-at and full-at times, for the trigger tokens. */
+  private emptyAt: string | null = null;
+  private fullAt: string | null = null;
   private capacityLabel?: string;
   private thresholds?: ThresholdTracker;
 
   async onInit() {
-    this.discharge = new PowerAverage(this.settings().runtime_window * MINUTE_MS);
-    // Run-out crossings: the run listeners in app.ts compare each flow's own threshold
+    this.power = new PowerAverage(this.settings().runtime_window * MINUTE_MS);
+    // Estimate crossings: the run listeners in app.ts compare each flow's own threshold
     this.thresholds = new ThresholdTracker((cardId, tokens, state) => {
-      const runtimeTokens = { ...tokens, hours: this.runtime?.hours ?? 0, empty_at: this.emptyAtText() ?? '' };
+      const at = cardId.startsWith('battery_runtime_hours') ? { empty_at: this.emptyAt ?? '' } : { full_at: this.fullAt ?? '' };
       this.homey.flow.getDeviceTriggerCard(cardId)
-        .trigger(this, runtimeTokens, state)
+        .trigger(this, { ...tokens, ...at }, state)
         .catch(this.error);
     });
 
@@ -57,11 +59,15 @@ module.exports = class BatteryDevice extends Homey.Device {
     // Add capabilities that may not exist on devices paired before this version
     for (const cap of [
       'battery_charge_energy_today', 'battery_discharge_energy_today',
-      'battery_runtime_hours', 'battery_runtime_minutes', 'battery_empty_at',
+      'battery_runtime_hours', 'battery_empty_at', 'battery_charge_hours', 'battery_full_at',
     ]) {
       if (!this.hasCapability(cap)) {
         await this.addCapability(cap).catch(this.error);
       }
+    }
+    // Pre-release minutes capability, replaced by the hours one
+    if (this.hasCapability('battery_runtime_minutes')) {
+      await this.removeCapability('battery_runtime_minutes').catch(this.error);
     }
 
     const inverter = this.inverter!;
@@ -103,7 +109,7 @@ module.exports = class BatteryDevice extends Homey.Device {
       this.setCapabilityValue(id, value).catch(this.error);
     }
 
-    this.updateRuntime(snapshot);
+    this.updateEstimates(snapshot);
   }
 
   /** Settings with defaults, in case a device paired before they existed has none. */
@@ -115,36 +121,41 @@ module.exports = class BatteryDevice extends Homey.Device {
     };
   }
 
-  /** Time until the battery reaches its reserve, from the average discharge over the window. */
-  private updateRuntime(snapshot: InverterSnapshot) {
+  /**
+   * Time until the battery reaches its reserve (discharging) or is full (charging), from the
+   * average power in that direction over the window. Each is null while the other applies.
+   */
+  private updateEstimates(snapshot: InverterSnapshot) {
     const now = Date.now();
-    const { power } = snapshot.battery; // positive = discharging
-    this.discharge.add(now, power);
+    const { power, stateOfCharge: soc } = snapshot.battery; // positive = discharging
+    this.power.add(now, power);
 
     const detected = capacityKwh(snapshot);
     this.showDetectedCapacity(detected);
     const override = this.settings().capacity_kwh;
+    const capacity = override > 0 ? override : detected;
     // Absent on models that don't report it: then the estimate runs to empty
     const reserve = (snapshot.settings as { batteryReserve?: number }).batteryReserve ?? 0;
 
-    this.runtime = estimateRuntime({
-      soc: snapshot.battery.stateOfCharge,
-      reserve,
-      capacityKwh: override > 0 ? override : detected,
-      currentW: power,
-      averageW: this.discharge.average(),
-      now,
+    const empty = timeToEmpty({
+      soc, reserve, capacityKwh: capacity, currentW: power, averageW: this.power.average('discharge'), now,
     });
+    const full = timeToFull({
+      soc, capacityKwh: capacity, currentW: power, averageW: this.power.average('charge'), now,
+    });
+    this.emptyAt = this.format(empty, now);
+    this.fullAt = this.format(full, now);
 
-    this.setCapabilityValue('battery_runtime_hours', this.runtime?.hours ?? null).catch(this.error);
-    this.setCapabilityValue('battery_runtime_minutes', this.runtime?.minutes ?? null).catch(this.error);
-    this.setCapabilityValue('battery_empty_at', this.emptyAtText()).catch(this.error);
-    this.thresholds?.update({ battery_runtime_minutes: this.runtime?.minutes ?? null });
+    this.setCapabilityValue('battery_runtime_hours', empty?.hours ?? null).catch(this.error);
+    this.setCapabilityValue('battery_empty_at', this.emptyAt).catch(this.error);
+    this.setCapabilityValue('battery_charge_hours', full?.hours ?? null).catch(this.error);
+    this.setCapabilityValue('battery_full_at', this.fullAt).catch(this.error);
+    this.thresholds?.update({ battery_runtime_hours: empty?.hours ?? null, battery_charge_hours: full?.hours ?? null });
   }
 
-  private emptyAtText(): string | null {
-    if (!this.runtime) return null;
-    return formatEmptyAt(this.runtime.emptyAt, Date.now(), this.homey.clock.getTimezone(), this.homey.i18n.getLanguage());
+  private format(estimate: Estimate | null, now: number): string | null {
+    if (!estimate) return null;
+    return formatAt(estimate.at, now, this.homey.clock.getTimezone(), this.homey.i18n.getLanguage());
   }
 
   /** Shows the detected capacity in the device settings, only when it changes. */
@@ -157,7 +168,7 @@ module.exports = class BatteryDevice extends Homey.Device {
 
   async onSettings({ newSettings, changedKeys }: { newSettings: Record<string, unknown>; changedKeys: string[] }) {
     if (changedKeys.includes('runtime_window')) {
-      this.discharge.setWindow((Number(newSettings.runtime_window) || DEFAULT_WINDOW_MIN) * MINUTE_MS);
+      this.power.setWindow((Number(newSettings.runtime_window) || DEFAULT_WINDOW_MIN) * MINUTE_MS);
     }
   }
 

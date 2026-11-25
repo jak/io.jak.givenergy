@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * Battery run-out estimate: how long until the battery reaches its reserve at the recent drain.
+ * Battery estimates: how long until the battery reaches its reserve at the recent drain, or is
+ * full at the recent charge rate.
  *
  * Battery power follows the library convention: positive is discharging.
  */
@@ -17,8 +18,8 @@ const LOW_VOLTAGE_CELLS = 16;
 const MINUTE_MS = 60_000;
 
 /**
- * Mean discharge power over a sliding time window. Charging and idle samples are kept out of the
- * mean, so the rate isn't dragged towards 0 W just after the battery starts discharging.
+ * Mean charge or discharge power over a sliding time window. Each direction averages only its own
+ * samples, so the rate isn't dragged towards 0 W just after the battery switches direction.
  */
 export class PowerAverage {
   private samples: { t: number; watts: number }[] = [];
@@ -35,11 +36,12 @@ export class PowerAverage {
     this.samples = this.samples.filter((s) => s.t >= cutoff);
   }
 
-  /** Mean of the discharge samples in the window, or null with none. */
-  average(): number | null {
-    const discharging = this.samples.filter((s) => s.watts > 0);
-    if (discharging.length === 0) return null;
-    return discharging.reduce((sum, s) => sum + s.watts, 0) / discharging.length;
+  /** Mean rate, W, of the window's samples in that direction (always positive); null with none. */
+  average(direction: 'charge' | 'discharge'): number | null {
+    const sign = direction === 'discharge' ? 1 : -1;
+    const rates = this.samples.map((s) => s.watts * sign).filter((w) => w > 0);
+    if (rates.length === 0) return null;
+    return rates.reduce((sum, w) => sum + w, 0) / rates.length;
   }
 
   /** Changes the window; samples already outside it are dropped on the next add. */
@@ -65,46 +67,57 @@ export function capacityKwh({ identity, battery }: CapacitySource): number | nul
   return wh > 0 ? Math.round(wh / 10) / 100 : null;
 }
 
-export interface RuntimeInput {
+interface EstimateInput {
   /** State of charge, %. */
   soc: number;
-  /** Battery reserve, %: the inverter stops discharging here in normal use. */
-  reserve: number;
   capacityKwh: number | null;
-  /** Battery power now, W, positive discharging. */
+  /** Battery power now, W, positive discharging (library convention). */
   currentW: number;
-  /** Mean battery power over the window, W, positive discharging. */
+  /** Mean power over the window in the estimate's direction, W, positive (see PowerAverage). */
   averageW: number | null;
   /** Current time, ms. */
   now: number;
 }
 
-export interface Runtime {
-  minutes: number;
+export interface Estimate {
   /** Rounded to 1 decimal. */
   hours: number;
-  emptyAt: Date;
+  /** When it gets there, to the minute. */
+  at: Date;
 }
 
-/** Time until the battery reaches its reserve, or null when it isn't discharging. */
-export function estimateRuntime({
-  soc, reserve, capacityKwh: capacity, currentW, averageW, now,
-}: RuntimeInput): Runtime | null {
-  if (currentW <= 0 || averageW === null || averageW <= 0 || capacity === null) return null;
-  const energyWh = (capacity * 1000 * Math.max(0, soc - reserve)) / 100;
-  const minutes = Math.round((energyWh / averageW) * 60);
+function estimate(energyWh: number, averageW: number, now: number): Estimate {
+  const hours = energyWh / averageW;
   return {
-    minutes,
-    hours: Math.round(minutes / 6) / 10,
-    emptyAt: new Date(now + minutes * MINUTE_MS),
+    hours: Math.round(hours * 10) / 10,
+    at: new Date(now + Math.round(hours * 60) * MINUTE_MS),
   };
 }
 
-/** Days ahead from which the empty-at text includes the date, not just the weekday. */
+/** Time until the battery reaches its reserve, or null when it isn't discharging. */
+export function timeToEmpty({
+  soc, reserve, capacityKwh: capacity, currentW, averageW, now,
+}: EstimateInput & { /** Battery reserve, %: the inverter stops discharging here in normal use. */ reserve: number }): Estimate | null {
+  if (currentW <= 0 || averageW === null || averageW <= 0 || capacity === null) return null;
+  return estimate((capacity * 1000 * Math.max(0, soc - reserve)) / 100, averageW, now);
+}
+
+/**
+ * Time until the battery is full (100%), or null when it isn't charging. Linear, so it runs a
+ * little early: charging tapers off over the last few percent.
+ */
+export function timeToFull({
+  soc, capacityKwh: capacity, currentW, averageW, now,
+}: EstimateInput): Estimate | null {
+  if (currentW >= 0 || averageW === null || averageW <= 0 || capacity === null) return null;
+  return estimate((capacity * 1000 * Math.max(0, 100 - soc)) / 100, averageW, now);
+}
+
+/** Days ahead from which the formatted time includes the date, not just the weekday. */
 const DATE_FROM_DAYS = 6;
 
 /** `Wed 18:42`, or `Tue 1 Dec 02:10` when 6 or more days away, in the given timezone and locale. */
-export function formatEmptyAt(date: Date, now: number, timeZone: string, locale: string): string {
+export function formatAt(date: Date, now: number, timeZone: string, locale: string): string {
   const withDate = date.getTime() - now >= DATE_FROM_DAYS * 24 * 60 * MINUTE_MS;
   const parts = new Intl.DateTimeFormat(locale, {
     timeZone,

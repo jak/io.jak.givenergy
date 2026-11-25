@@ -1,0 +1,67 @@
+{
+  "title": {
+    "en": "Time until charged dropped below a value",
+    "nl": "Tijd tot opgeladen daalde onder een waarde",
+    "af": "Tyd tot gelaai het onder 'n waarde gedaal"
+  },
+  "titleFormatted": {
+    "en": "Time until charged dropped below [[hours]] hours",
+    "nl": "Tijd tot opgeladen daalde onder [[hours]] uur",
+    "af": "Tyd tot gelaai het onder [[hours]] uur gedaal"
+  },
+  "hint": {
+    "en": "Estimated time until the battery is full (100%), from the average charge over the battery's averaging window. Only while charging.",
+    "nl": "Geschatte tijd tot de batterij vol is (100%), op basis van het gemiddelde laadvermogen over het middelingsvenster van de batterij. Alleen tijdens laden.",
+    "af": "Geskatte tyd totdat die battery vol is (100%), uit die gemiddelde laaitempo oor die battery se gemiddeldevenster. Slegs terwyl dit laai."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=battery"
+    },
+    {
+      "name": "hours",
+      "type": "number",
+      "title": {
+        "en": "Hours",
+        "nl": "Uren",
+        "af": "Ure"
+      },
+      "placeholder": {
+        "en": "e.g. 1.5",
+        "nl": "bijv. 1,5",
+        "af": "bv. 1,5"
+      },
+      "min": 0,
+      "max": 1000,
+      "step": 0.1
+    }
+  ],
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "Hours until charged",
+        "nl": "Uren tot opgeladen",
+        "af": "Ure tot gelaai"
+      },
+      "example": 1.5
+    },
+    {
+      "name": "full_at",
+      "type": "string",
+      "title": {
+        "en": "Full at",
+        "nl": "Vol om",
+        "af": "Vol om"
+      },
+      "example": {
+        "en": "Thu 02:10",
+        "nl": "do 02:10",
+        "af": "Do. 02:10"
+      }
+    }
+  ]
+}
