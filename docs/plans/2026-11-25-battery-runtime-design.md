@@ -43,7 +43,7 @@ Added to already-paired devices on init.
 
 ## Settings (battery driver, new)
 
-- `runtime_window` — averaging window, minutes, default 15, 1–120. Changing it keeps the samples.
+- `runtime_window` — averaging window, minutes, default 60, 1–120 (from Insights, 2026-11-25: 60 vs 15 min cuts p90 5-min estimate swings from 28% to 9% for ~2 points of median accuracy). Changing it keeps the samples.
 - `capacity_kwh` — capacity override, kWh, default 0 = auto.
 - `label_capacity` — read-only, the detected capacity.
 

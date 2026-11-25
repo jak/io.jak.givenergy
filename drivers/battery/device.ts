@@ -11,7 +11,7 @@ import {
 import { ThresholdTracker } from '../../lib/threshold';
 
 const MINUTE_MS = 60_000;
-const DEFAULT_WINDOW_MIN = 15;
+const DEFAULT_WINDOW_MIN = 60;
 
 interface BatterySettings {
   runtime_window: number;
