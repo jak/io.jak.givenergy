@@ -6,12 +6,20 @@
  * Battery power follows the library convention: positive is discharging.
  */
 
-/** Nominal voltage of GivEnergy low-voltage batteries: HR 55 Ah × 51.2 V (186 Ah → 9.52 kWh). */
-const LOW_VOLTAGE_NOMINAL_V = 51.2;
+/**
+ * Nominal LFP cell voltage. GivEnergy low-voltage batteries are 16 cells (51.2 V: HR 55 186 Ah →
+ * 9.52 kWh); high-voltage stacks report their cell count. Nominal, not live, voltage keeps the
+ * capacity stable as the battery voltage moves with charge and load.
+ */
+const CELL_NOMINAL_V = 3.2;
+const LOW_VOLTAGE_CELLS = 16;
 
 const MINUTE_MS = 60_000;
 
-/** Mean battery power over a sliding time window. */
+/**
+ * Mean discharge power over a sliding time window. Charging and idle samples are kept out of the
+ * mean, so the rate isn't dragged towards 0 W just after the battery starts discharging.
+ */
 export class PowerAverage {
   private samples: { t: number; watts: number }[] = [];
   private windowMs: number;
@@ -27,10 +35,11 @@ export class PowerAverage {
     this.samples = this.samples.filter((s) => s.t >= cutoff);
   }
 
-  /** Mean of the samples in the window, or null with none. */
+  /** Mean of the discharge samples in the window, or null with none. */
   average(): number | null {
-    if (this.samples.length === 0) return null;
-    return this.samples.reduce((sum, s) => sum + s.watts, 0) / this.samples.length;
+    const discharging = this.samples.filter((s) => s.watts > 0);
+    if (discharging.length === 0) return null;
+    return discharging.reduce((sum, s) => sum + s.watts, 0) / discharging.length;
   }
 
   /** Changes the window; samples already outside it are dropped on the next add. */
@@ -42,17 +51,17 @@ export class PowerAverage {
 /** The parts of a snapshot the capacity comes from. */
 export interface CapacitySource {
   identity: { batteryCapacityAh: number };
-  battery: { stacks?: { nominalCapacityAh: number; voltage: number }[] };
+  battery: { stacks?: { nominalCapacityAh: number; cellVoltageCount: number }[] };
 }
 
 /**
- * Battery capacity, kWh, rounded to 2 decimals: high-voltage stacks add up nominal Ah × stack
- * voltage; low-voltage batteries use HR 55 Ah at the nominal 51.2 V. Null when not reported.
+ * Battery capacity, kWh, rounded to 2 decimals: high-voltage stacks add up nominal Ah × nominal
+ * stack voltage; low-voltage batteries use HR 55 Ah at 51.2 V. Null when not reported.
  */
 export function capacityKwh({ identity, battery }: CapacitySource): number | null {
   const wh = battery.stacks?.length
-    ? battery.stacks.reduce((sum, s) => sum + s.nominalCapacityAh * s.voltage, 0)
-    : identity.batteryCapacityAh * LOW_VOLTAGE_NOMINAL_V;
+    ? battery.stacks.reduce((sum, s) => sum + s.nominalCapacityAh * s.cellVoltageCount * CELL_NOMINAL_V, 0)
+    : identity.batteryCapacityAh * LOW_VOLTAGE_CELLS * CELL_NOMINAL_V;
   return wh > 0 ? Math.round(wh / 10) / 100 : null;
 }
 

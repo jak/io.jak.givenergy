@@ -23,11 +23,14 @@ test('PowerAverage drops samples older than the window', () => {
   assert.equal(avg.average(), 1500, 'the t=0 sample is outside 16min - 15min');
 });
 
-test('PowerAverage counts charging as negative', () => {
+test('PowerAverage averages only discharge samples', () => {
   const avg = new PowerAverage(15 * MIN);
-  avg.add(0, 1000);
-  avg.add(MIN, -1000);
-  assert.equal(avg.average(), 0);
+  avg.add(0, -3000);
+  avg.add(MIN, 0);
+  assert.equal(avg.average(), null, 'charging and idle only');
+  avg.add(2 * MIN, 500);
+  avg.add(3 * MIN, 700);
+  assert.equal(avg.average(), 600, 'charging samples do not drag the rate down');
 });
 
 test('PowerAverage setWindow keeps samples and applies to the next add', () => {
@@ -39,14 +42,23 @@ test('PowerAverage setWindow keeps samples and applies to the next add', () => {
   assert.equal(avg.average(), 1500, 'the t=0 sample is outside the new 5 min window');
 });
 
-test('capacityKwh: low-voltage is HR 55 Ah at 51.2 V', () => {
+test('capacityKwh: low-voltage is HR 55 Ah at 51.2 V (16 LFP cells)', () => {
   assert.equal(capacityKwh({ identity: { batteryCapacityAh: 186 }, battery: {} }), 9.52);
   assert.equal(capacityKwh({ identity: { batteryCapacityAh: 186 }, battery: { stacks: [] } }), 9.52);
 });
 
-test('capacityKwh: high-voltage sums each stack nominal Ah x voltage', () => {
-  const battery = { stacks: [{ nominalCapacityAh: 50, voltage: 300 }, { nominalCapacityAh: 50, voltage: 310 }] };
-  assert.equal(capacityKwh({ identity: { batteryCapacityAh: 0 }, battery }), 30.5);
+test('capacityKwh: high-voltage sums each stack nominal Ah x nominal voltage (cells x 3.2 V)', () => {
+  const battery = { stacks: [{ nominalCapacityAh: 50, cellVoltageCount: 96 }, { nominalCapacityAh: 50, cellVoltageCount: 96 }] };
+  // 2 x 50 Ah x 307.2 V
+  assert.equal(capacityKwh({ identity: { batteryCapacityAh: 0 }, battery }), 30.72);
+});
+
+test('capacityKwh: does not use live voltage, so it is stable between polls', () => {
+  const stack = { nominalCapacityAh: 50, cellVoltageCount: 96, voltage: 305.1 };
+  const sagged = { ...stack, voltage: 290 };
+  const a = capacityKwh({ identity: { batteryCapacityAh: 0 }, battery: { stacks: [stack] } });
+  const b = capacityKwh({ identity: { batteryCapacityAh: 0 }, battery: { stacks: [sagged] } });
+  assert.equal(a, b);
 });
 
 test('capacityKwh: unknown is null', () => {

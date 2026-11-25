@@ -11,6 +11,7 @@ import {
 import { ThresholdTracker } from '../../lib/threshold';
 
 const MINUTE_MS = 60_000;
+const DEFAULT_WINDOW_MIN = 15;
 
 interface BatterySettings {
   runtime_window: number;
@@ -21,7 +22,7 @@ module.exports = class BatteryDevice extends Homey.Device {
   private inverter?: GivEnergyInverter;
   private dataHandler?: (snapshot: InverterSnapshot) => void;
   private lostHandler?: (err: unknown) => void;
-  private discharge = new PowerAverage(15 * MINUTE_MS);
+  private discharge = new PowerAverage(DEFAULT_WINDOW_MIN * MINUTE_MS);
   private runtime: Runtime | null = null;
   private capacityLabel?: string;
   private thresholds?: ThresholdTracker;
@@ -105,8 +106,13 @@ module.exports = class BatteryDevice extends Homey.Device {
     this.updateRuntime(snapshot);
   }
 
+  /** Settings with defaults, in case a device paired before they existed has none. */
   private settings(): BatterySettings {
-    return this.getSettings() as BatterySettings;
+    const settings = this.getSettings() as Partial<BatterySettings>;
+    return {
+      runtime_window: Number(settings.runtime_window) || DEFAULT_WINDOW_MIN,
+      capacity_kwh: Number(settings.capacity_kwh) || 0,
+    };
   }
 
   /** Time until the battery reaches its reserve, from the average discharge over the window. */
@@ -151,7 +157,7 @@ module.exports = class BatteryDevice extends Homey.Device {
 
   async onSettings({ newSettings, changedKeys }: { newSettings: Record<string, unknown>; changedKeys: string[] }) {
     if (changedKeys.includes('runtime_window')) {
-      this.discharge.setWindow(Number(newSettings.runtime_window) * MINUTE_MS);
+      this.discharge.setWindow((Number(newSettings.runtime_window) || DEFAULT_WINDOW_MIN) * MINUTE_MS);
     }
   }
 

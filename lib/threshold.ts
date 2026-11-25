@@ -50,9 +50,9 @@ export function droppedBelow({ previous, current }: Crossing, threshold: number)
 export type TriggerFn = (cardId: string, tokens: { value: number }, state: Crossing) => void;
 
 /**
- * Tracks the last value per metric and fires both crossing cards when it changes. `null` means
- * the metric has no value (e.g. no run-out estimate while charging): the last value is forgotten,
- * so the next value starts afresh rather than counting as a crossing.
+ * Tracks the last value per metric and fires both crossing cards when it changes. `null` (no value,
+ * e.g. no run-out estimate while charging) is skipped like a bad reading, so a crossing across a
+ * gap still fires.
  */
 export class ThresholdTracker {
   private readonly last = new Map<MetricId, number>();
@@ -64,10 +64,6 @@ export class ThresholdTracker {
 
   update(values: Partial<Record<MetricId, number | null>>): void {
     for (const [id, current] of Object.entries(values) as [MetricId, number | null | undefined][]) {
-      if (current === null) {
-        this.last.delete(id);
-        continue;
-      }
       if (typeof current !== 'number' || Number.isNaN(current)) continue;
       const previous = this.last.get(id);
       this.last.set(id, current);

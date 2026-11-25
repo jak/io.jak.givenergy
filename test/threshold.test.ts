@@ -79,13 +79,11 @@ test('ThresholdTracker ignores NaN/undefined and keeps last good value', () => {
   assert.equal(calls.length, 2);
 });
 
-test('ThresholdTracker forgets the last value on null, so the next value is not a crossing', () => {
-  const calls: string[] = [];
-  const tracker = new ThresholdTracker((cardId) => calls.push(cardId));
-  tracker.update({ battery_runtime_minutes: 600 });
+test('ThresholdTracker ignores null, so a crossing across a gap still fires', () => {
+  const calls: [string, unknown, { previous: number; current: number }][] = [];
+  const tracker = new ThresholdTracker((cardId, tokens, state) => calls.push([cardId, tokens, state]));
+  tracker.update({ battery_runtime_minutes: 40 });
   tracker.update({ battery_runtime_minutes: null });
-  tracker.update({ battery_runtime_minutes: 20 });
-  assert.equal(calls.length, 0, 'no crossing across a gap');
-  tracker.update({ battery_runtime_minutes: 15 });
-  assert.equal(calls.length, 2);
+  tracker.update({ battery_runtime_minutes: 25 });
+  assert.deepEqual(calls.map((c) => c[2]), [{ previous: 40, current: 25 }, { previous: 40, current: 25 }]);
 });

@@ -27,10 +27,12 @@ Added to already-paired devices on init.
 ## Calculation (`lib/runtime.ts`, pure)
 
 - `PowerAverage(windowMs)`: keeps `(t, watts)` samples, drops ones older than the window, mean of
-  the rest. Watts are signed, discharge positive (library convention), so charging samples pull
-  the average down.
-- `capacityKwh(snapshot)`: HV stacks (`battery.stacks` non-empty) → Σ `nominalCapacityAh × voltage`
-  / 1000; otherwise `identity.batteryCapacityAh × 51.2 V` / 1000 (186 Ah → 9.52 kWh). 0 → unknown.
+  the discharge (positive) samples. Charging/idle samples are left out, so the rate isn't dragged
+  towards 0 W (and the estimate inflated) just after the battery starts discharging.
+- `capacityKwh(snapshot)`: nominal LFP voltage, 3.2 V per cell (not live voltage, so it is stable
+  between polls). HV stacks (`battery.stacks` non-empty) → Σ `nominalCapacityAh × cellVoltageCount
+  × 3.2` / 1000; otherwise `identity.batteryCapacityAh × 16 × 3.2` / 1000 (186 Ah → 9.52 kWh).
+  0 → unknown.
   Overridden by the `capacity_kwh` setting when > 0.
 - `estimateRuntime({ soc, reserve, capacityKwh, currentW, averageW, now })` → `null` when
   `currentW <= 0`, `averageW <= 0` or capacity unknown; else
@@ -52,8 +54,9 @@ with condition), so it gets `_rose_above`, `_dropped_below` and `_above` with th
 crossing semantics. Card filter `driver_id=battery`. Trigger tokens: `value` (minutes), `hours`,
 `empty_at`.
 
-`ThresholdTracker.update` accepts `null`, which forgets the last value: the first estimate after
-discharging resumes is not a crossing. Existing metrics never pass null, so they are unchanged.
+`ThresholdTracker.update` accepts `null` and skips it like a bad reading, so a crossing across a
+gap (e.g. one idle poll between 40 and 25 minutes) still fires. Settings missing on devices paired
+before this version fall back to their defaults.
 
 ## Plan
 
