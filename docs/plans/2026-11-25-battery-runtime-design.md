@@ -41,7 +41,7 @@ Added to already-paired devices on init.
 
 ## Settings (battery driver, new)
 
-- `runtime_window` — averaging window, minutes, default 15, 1–120. Changing it resets the samples.
+- `runtime_window` — averaging window, minutes, default 15, 1–120. Changing it keeps the samples.
 - `capacity_kwh` — capacity override, kWh, default 0 = auto.
 - `label_capacity` — read-only, the detected capacity.
 

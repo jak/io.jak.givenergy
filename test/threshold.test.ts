@@ -47,7 +47,7 @@ test('works with negative thresholds (grid importing)', () => {
 test('METRICS covers every capability with a threshold card', () => {
   assert.deepEqual(
     METRICS.map((m) => m.id).sort(),
-    ['grid_frequency', 'grid_power', 'grid_voltage', 'load_power'],
+    ['battery_runtime_minutes', 'grid_frequency', 'grid_power', 'grid_voltage', 'load_power'],
   );
 });
 
@@ -76,5 +76,16 @@ test('ThresholdTracker ignores NaN/undefined and keeps last good value', () => {
   tracker.update({ load_power: undefined });
   assert.equal(calls.length, 0);
   tracker.update({ load_power: 900 });
+  assert.equal(calls.length, 2);
+});
+
+test('ThresholdTracker forgets the last value on null, so the next value is not a crossing', () => {
+  const calls: string[] = [];
+  const tracker = new ThresholdTracker((cardId) => calls.push(cardId));
+  tracker.update({ battery_runtime_minutes: 600 });
+  tracker.update({ battery_runtime_minutes: null });
+  tracker.update({ battery_runtime_minutes: 20 });
+  assert.equal(calls.length, 0, 'no crossing across a gap');
+  tracker.update({ battery_runtime_minutes: 15 });
   assert.equal(calls.length, 2);
 });

@@ -18,7 +18,7 @@ export interface Crossing {
 
 export interface Metric {
   /** Capability id; card ids are `<id>_rose_above`, `<id>_dropped_below`, `<id>_above`. */
-  id: 'grid_voltage' | 'grid_frequency' | 'load_power' | 'grid_power';
+  id: 'grid_voltage' | 'grid_frequency' | 'load_power' | 'grid_power' | 'battery_runtime_minutes';
   /** Name of the threshold arg in the card JSON. */
   argName: string;
   /** Whether an `<id>_above` condition card exists. */
@@ -32,6 +32,7 @@ export const METRICS: readonly Metric[] = [
   { id: 'grid_frequency', argName: 'frequency', hasCondition: false },
   { id: 'load_power', argName: 'power', hasCondition: true },
   { id: 'grid_power', argName: 'power', hasCondition: true },
+  { id: 'battery_runtime_minutes', argName: 'minutes', hasCondition: true },
 ];
 
 export function isAbove(value: number, threshold: number): boolean {
@@ -48,7 +49,11 @@ export function droppedBelow({ previous, current }: Crossing, threshold: number)
 
 export type TriggerFn = (cardId: string, tokens: { value: number }, state: Crossing) => void;
 
-/** Tracks the last value per metric and fires both crossing cards when it changes. */
+/**
+ * Tracks the last value per metric and fires both crossing cards when it changes. `null` means
+ * the metric has no value (e.g. no run-out estimate while charging): the last value is forgotten,
+ * so the next value starts afresh rather than counting as a crossing.
+ */
 export class ThresholdTracker {
   private readonly last = new Map<MetricId, number>();
   private readonly trigger: TriggerFn;
@@ -57,8 +62,12 @@ export class ThresholdTracker {
     this.trigger = trigger;
   }
 
-  update(values: Partial<Record<MetricId, number>>): void {
-    for (const [id, current] of Object.entries(values) as [MetricId, number | undefined][]) {
+  update(values: Partial<Record<MetricId, number | null>>): void {
+    for (const [id, current] of Object.entries(values) as [MetricId, number | null | undefined][]) {
+      if (current === null) {
+        this.last.delete(id);
+        continue;
+      }
       if (typeof current !== 'number' || Number.isNaN(current)) continue;
       const previous = this.last.get(id);
       this.last.set(id, current);
