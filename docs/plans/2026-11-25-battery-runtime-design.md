@@ -60,7 +60,10 @@ the existing crossing semantics. Card filter `driver_id=battery`. Trigger tokens
 and `empty_at` / `full_at`. Conditions are false with no estimate.
 
 `ThresholdTracker.update` accepts `null` and skips it like a bad reading, so a crossing across a
-gap (e.g. one idle poll between 0.7 and 0.4 h) still fires.
+short gap (e.g. one idle poll between 0.7 and 0.4 h) still fires. After 15 minutes of null the
+battery's tracker forgets the last value (`forgetAfterMs`), so a new charge or discharge session
+starts fresh instead of being compared with the end of the last one. Condition hints warn that
+"isn't above" is true with no estimate.
 
 ## Verification
 

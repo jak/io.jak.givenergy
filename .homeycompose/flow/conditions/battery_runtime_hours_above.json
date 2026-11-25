@@ -10,9 +10,9 @@
     "af": "Oorblywende batterytyd !{{is|is nie}} bo [[hours]] uur"
   },
   "hint": {
-    "en": "Estimated time until the battery reaches its reserve, from the average discharge over the battery's averaging window. Only while discharging. With no estimate (not discharging) the card is false.",
-    "nl": "Geschatte tijd tot de batterij haar reserve bereikt, op basis van het gemiddelde ontlaadvermogen over het middelingsvenster van de batterij. Alleen tijdens ontladen. Zonder schatting (niet ontladen) is de kaart onwaar.",
-    "af": "Geskatte tyd totdat die battery sy reserwe bereik, uit die gemiddelde ontlading oor die battery se gemiddeldevenster. Slegs terwyl dit ontlaai. Sonder skatting (ontlaai nie) is die kaart onwaar."
+    "en": "Estimated time until the battery reaches its reserve, from the average discharge over the battery's averaging window. Only while discharging. With no estimate (not discharging) the card is false, so \"isn't above\" is true then.",
+    "nl": "Geschatte tijd tot de batterij haar reserve bereikt, op basis van het gemiddelde ontlaadvermogen over het middelingsvenster van de batterij. Alleen tijdens ontladen. Zonder schatting (niet ontladen) is de kaart onwaar, dus is \"is niet boven\" dan waar.",
+    "af": "Geskatte tyd totdat die battery sy reserwe bereik, uit die gemiddelde ontlading oor die battery se gemiddeldevenster. Slegs terwyl dit ontlaai. Sonder skatting (ontlaai nie) is die kaart onwaar, dus is \"is nie bo\" dan waar."
   },
   "args": [
     {

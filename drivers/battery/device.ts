@@ -12,6 +12,11 @@ import { ThresholdTracker } from '../../lib/threshold';
 
 const MINUTE_MS = 60_000;
 const DEFAULT_WINDOW_MIN = 60;
+/**
+ * An estimate that has had no value this long starts a new session: its first value isn't
+ * compared with the end of the last one. Shorter gaps (a brief idle reading) still count.
+ */
+const ESTIMATE_SESSION_GAP_MS = 15 * MINUTE_MS;
 
 interface BatterySettings {
   runtime_window: number;
@@ -37,7 +42,7 @@ module.exports = class BatteryDevice extends Homey.Device {
       this.homey.flow.getDeviceTriggerCard(cardId)
         .trigger(this, { ...tokens, ...at }, state)
         .catch(this.error);
-    });
+    }, { forgetAfterMs: ESTIMATE_SESSION_GAP_MS });
 
     const { host } = this.getStore();
     const { id: serialNumber } = this.getData();

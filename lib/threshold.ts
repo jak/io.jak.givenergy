@@ -51,22 +51,43 @@ export function droppedBelow({ previous, current }: Crossing, threshold: number)
 
 export type TriggerFn = (cardId: string, tokens: { value: number }, state: Crossing) => void;
 
+export interface ThresholdTrackerOptions {
+  /**
+   * Forget a metric's last value once it has been null this long, so the first value after a long
+   * gap (e.g. tonight's first charge estimate after last night's) is a fresh start, not a crossing.
+   * Without it, null never forgets.
+   */
+  forgetAfterMs?: number;
+}
+
 /**
  * Tracks the last value per metric and fires both crossing cards when it changes. `null` (no value,
  * e.g. no run-out estimate while charging) is skipped like a bad reading, so a crossing across a
- * gap still fires.
+ * short gap still fires; see `forgetAfterMs` for long ones.
  */
 export class ThresholdTracker {
   private readonly last = new Map<MetricId, number>();
+  /** When each metric went null, while it stays null. */
+  private readonly nullSince = new Map<MetricId, number>();
   private readonly trigger: TriggerFn;
+  private readonly forgetAfterMs: number;
 
-  constructor(trigger: TriggerFn) {
+  constructor(trigger: TriggerFn, { forgetAfterMs = Infinity }: ThresholdTrackerOptions = {}) {
     this.trigger = trigger;
+    this.forgetAfterMs = forgetAfterMs;
   }
 
-  update(values: Partial<Record<MetricId, number | null>>): void {
+  update(values: Partial<Record<MetricId, number | null>>, now = Date.now()): void {
     for (const [id, current] of Object.entries(values) as [MetricId, number | null | undefined][]) {
+      if (current === null) {
+        if (!this.nullSince.has(id)) this.nullSince.set(id, now);
+        continue;
+      }
       if (typeof current !== 'number' || Number.isNaN(current)) continue;
+      const since = this.nullSince.get(id);
+      this.nullSince.delete(id);
+      if (since !== undefined && now - since >= this.forgetAfterMs) this.last.delete(id);
+
       const previous = this.last.get(id);
       this.last.set(id, current);
       if (previous === undefined || previous === current) continue;
