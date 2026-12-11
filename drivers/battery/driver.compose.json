@@ -12,7 +12,11 @@
     "meter_power.discharged",
     "measure_temperature",
     "battery_charge_energy_today",
-    "battery_discharge_energy_today"
+    "battery_discharge_energy_today",
+    "battery_runtime_hours",
+    "battery_empty_at",
+    "battery_charge_hours",
+    "battery_full_at"
   ],
   "capabilitiesOptions": {
     "measure_power": {
@@ -53,6 +57,69 @@
     "large": "/drivers/battery/assets/images/large.jpg",
     "xlarge": "/drivers/battery/assets/images/xlarge.jpg"
   },
+  "settings": [
+    {
+      "type": "group",
+      "label": {
+        "en": "Time estimates",
+        "nl": "Tijdschattingen",
+        "af": "Tydskattings"
+      },
+      "children": [
+        {
+          "id": "runtime_window",
+          "type": "number",
+          "label": {
+            "en": "Averaging window",
+            "nl": "Middelingsvenster",
+            "af": "Gemiddeldevenster"
+          },
+          "value": 60,
+          "min": 1,
+          "max": 120,
+          "units": {
+            "en": "min"
+          },
+          "hint": {
+            "en": "The time remaining and time until charged use the average power over this many minutes. Shorter reacts faster; longer is steadier.",
+            "nl": "De resterende tijd en de tijd tot opgeladen gebruiken het gemiddelde vermogen over zoveel minuten. Korter reageert sneller; langer is stabieler.",
+            "af": "Die oorblywende tyd en die tyd tot gelaai gebruik die gemiddelde krag oor soveel minute. Korter reageer vinniger; langer is bestendiger."
+          }
+        },
+        {
+          "id": "capacity_kwh",
+          "type": "number",
+          "label": {
+            "en": "Battery capacity",
+            "nl": "Batterijcapaciteit",
+            "af": "Batterykapasiteit"
+          },
+          "value": 0,
+          "min": 0,
+          "max": 500,
+          "step": 0.1,
+          "units": {
+            "en": "kWh"
+          },
+          "hint": {
+            "en": "Leave at 0 to use the detected capacity. Set it if the detected capacity is wrong.",
+            "nl": "Laat op 0 om de gedetecteerde capaciteit te gebruiken. Stel in als de gedetecteerde capaciteit niet klopt.",
+            "af": "Laat op 0 om die bespeurde kapasiteit te gebruik. Stel dit as die bespeurde kapasiteit verkeerd is."
+          }
+        },
+        {
+          "id": "label_capacity",
+          "type": "label",
+          "label": {
+            "en": "Detected capacity",
+            "nl": "Gedetecteerde capaciteit",
+            "af": "Bespeurde kapasiteit"
+          },
+          "value": "-"
+        }
+      ]
+    }
+  ],
   "pair": [
     {
       "id": "discover",

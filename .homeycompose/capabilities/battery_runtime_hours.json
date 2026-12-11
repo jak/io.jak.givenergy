@@ -1,0 +1,24 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Battery Time Remaining",
+    "nl": "Resterende batterijtijd",
+    "af": "Oorblywende batterytyd"
+  },
+  "units": {
+    "en": "h",
+    "nl": "u",
+    "af": "h"
+  },
+  "insights": true,
+  "desc": {
+    "en": "Estimated time until the battery reaches its reserve at the recent discharge rate. No value while not discharging.",
+    "nl": "Geschatte tijd tot de batterij haar reserve bereikt bij het recente ontlaadvermogen. Geen waarde als de batterij niet ontlaadt.",
+    "af": "Geskatte tyd totdat die battery sy reserwe bereik teen die onlangse ontlaaitempo. Geen waarde as dit nie ontlaai nie."
+  },
+  "chartType": "stepLine",
+  "decimals": 1,
+  "getable": true,
+  "setable": false,
+  "icon": "/assets/capabilities/battery.svg"
+}

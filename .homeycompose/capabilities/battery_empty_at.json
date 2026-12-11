@@ -1,0 +1,17 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Battery Empty At",
+    "nl": "Batterij leeg om",
+    "af": "Battery leeg om"
+  },
+  "desc": {
+    "en": "Estimated day and time the battery reaches its reserve. No value while not discharging.",
+    "nl": "Geschatte dag en tijd waarop de batterij haar reserve bereikt. Geen waarde als de batterij niet ontlaadt.",
+    "af": "Geskatte dag en tyd wanneer die battery sy reserwe bereik. Geen waarde as dit nie ontlaai nie."
+  },
+  "insights": false,
+  "getable": true,
+  "setable": false,
+  "icon": "/assets/capabilities/battery.svg"
+}

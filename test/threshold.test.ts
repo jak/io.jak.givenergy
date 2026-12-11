@@ -47,7 +47,7 @@ test('works with negative thresholds (grid importing)', () => {
 test('METRICS covers every capability with a threshold card', () => {
   assert.deepEqual(
     METRICS.map((m) => m.id).sort(),
-    ['grid_frequency', 'grid_power', 'grid_voltage', 'load_power'],
+    ['battery_charge_hours', 'battery_runtime_hours', 'grid_frequency', 'grid_power', 'grid_voltage', 'load_power'],
   );
 });
 
@@ -76,5 +76,35 @@ test('ThresholdTracker ignores NaN/undefined and keeps last good value', () => {
   tracker.update({ load_power: undefined });
   assert.equal(calls.length, 0);
   tracker.update({ load_power: 900 });
+  assert.equal(calls.length, 2);
+});
+
+test('ThresholdTracker ignores null, so a crossing across a gap still fires', () => {
+  const calls: [string, unknown, { previous: number; current: number }][] = [];
+  const tracker = new ThresholdTracker((cardId, tokens, state) => calls.push([cardId, tokens, state]));
+  tracker.update({ battery_runtime_hours: 0.7 });
+  tracker.update({ battery_runtime_hours: null });
+  tracker.update({ battery_runtime_hours: 0.4 });
+  assert.deepEqual(calls.map((c) => c[2]), [{ previous: 0.7, current: 0.4 }, { previous: 0.7, current: 0.4 }]);
+});
+
+test('ThresholdTracker with forgetAfterMs forgets a value that stays null that long', () => {
+  const calls: string[] = [];
+  const tracker = new ThresholdTracker((cardId) => calls.push(cardId), { forgetAfterMs: 15 * 60_000 });
+  tracker.update({ battery_charge_hours: 3 }, 0);
+  tracker.update({ battery_charge_hours: null }, 60_000);
+  tracker.update({ battery_charge_hours: null }, 16 * 60_000);
+  tracker.update({ battery_charge_hours: 0.4 }, 17 * 60_000);
+  assert.equal(calls.length, 0, 'a new session is not a crossing');
+  tracker.update({ battery_charge_hours: 0.3 }, 18 * 60_000);
+  assert.equal(calls.length, 2);
+});
+
+test('ThresholdTracker with forgetAfterMs keeps a value across a short null gap', () => {
+  const calls: string[] = [];
+  const tracker = new ThresholdTracker((cardId) => calls.push(cardId), { forgetAfterMs: 15 * 60_000 });
+  tracker.update({ battery_runtime_hours: 0.7 }, 0);
+  tracker.update({ battery_runtime_hours: null }, 60_000);
+  tracker.update({ battery_runtime_hours: 0.4 }, 2 * 60_000);
   assert.equal(calls.length, 2);
 });

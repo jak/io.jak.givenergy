@@ -133,13 +133,14 @@ module.exports = class GivEnergyApp extends Homey.App implements GivEnergyAppApi
     const slotOf = (args: CardArgs): number => Number(args.slot?.id);
 
     // Slot number autocomplete: exactly the slots this inverter has
-    // [card, slot kind, label, only slots with a target register]
-    const slotCards: [string, 'buySlots' | 'sellSlots', string, boolean][] = [
-      ['set_buy_slot', 'buySlots', 'Buy', false], ['set_buy_slot_target', 'buySlots', 'Buy', true],
-      ['clear_buy_slot', 'buySlots', 'Buy', false], ['set_sell_slot', 'sellSlots', 'Sell', false],
-      ['set_sell_slot_target', 'sellSlots', 'Sell', true], ['clear_sell_slot', 'sellSlots', 'Sell', false],
+    // [card, slot kind, only slots with a target register]. Names read "Buy slot 2": the card
+    // titles leave the kind to the slot ("Clear [[slot]]"), so it isn't said twice.
+    const slotCards: [string, 'buySlots' | 'sellSlots', boolean][] = [
+      ['set_buy_slot', 'buySlots', false], ['set_buy_slot_target', 'buySlots', true],
+      ['clear_buy_slot', 'buySlots', false], ['set_sell_slot', 'sellSlots', false],
+      ['set_sell_slot_target', 'sellSlots', true], ['clear_sell_slot', 'sellSlots', false],
     ];
-    for (const [id, kind, label, needsTarget] of slotCards) {
+    for (const [id, kind, needsTarget] of slotCards) {
       this.homey.flow.getActionCard(id).registerArgumentAutocompleteListener('slot', async (query: string, args: Partial<CardArgs>) => {
         const inverter = args.device ? this.getInverter(args.device.getData().id) : undefined;
         if (!inverter) return [];
@@ -155,7 +156,8 @@ module.exports = class GivEnergyApp extends Homey.App implements GivEnergyAppApi
           .map((n) => {
             const s = current.find((c) => c.slot === n);
             const used = s && !(s.start === '00:00' && s.end === '00:00');
-            return { id: n, name: `${label} slot ${n}`, description: used ? `${s.start}–${s.end}` : 'Empty' };
+            const name = this.homey.__(kind === 'buySlots' ? 'flow.buySlot' : 'flow.sellSlot', { n });
+            return { id: n, name, description: used ? `${s.start}–${s.end}` : this.homey.__('flow.emptySlot') };
           })
           .filter((r) => r.name.toLowerCase().includes(query.toLowerCase()));
       });

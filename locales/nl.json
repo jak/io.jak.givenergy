@@ -38,5 +38,10 @@
   },
   "notifications": {
     "deprecatedCards": "GivEnergy 2.0: sommige flowkaarten zijn nu **verouderd** en worden verwijderd in versie 3 van de app. Je flows blijven werken. Zoek kaarten met **(verouderd)** en vervang ze door de nieuwe Koop-, Verkoop- en Pauzekaarten; de hint van elke kaart noemt de vervanger."
+  },
+  "flow": {
+    "buySlot": "Koop-tijdslot __n__",
+    "sellSlot": "Verkoop-tijdslot __n__",
+    "emptySlot": "Leeg"
   }
 }

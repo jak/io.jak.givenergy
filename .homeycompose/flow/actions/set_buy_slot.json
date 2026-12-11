@@ -5,9 +5,9 @@
     "af": "Stel koop-tydgleuf"
   },
   "titleFormatted": {
-    "en": "Set Buy [[slot]] to [[start]]–[[end]]",
-    "nl": "Koop [[slot]] instellen op [[start]]–[[end]]",
-    "af": "Stel koop [[slot]] op [[start]]–[[end]]"
+    "en": "Set [[slot]] to [[start]]–[[end]]",
+    "nl": "[[slot]] instellen op [[start]]–[[end]]",
+    "af": "Stel [[slot]] op [[start]]–[[end]]"
   },
   "hint": {
     "en": "Charges the battery from the grid in this window, like a Buy slot in the GivEnergy app. Keeps the slot's existing target.",
@@ -24,14 +24,14 @@
       "type": "autocomplete",
       "name": "slot",
       "title": {
-        "en": "Slot",
-        "nl": "Tijdslot",
-        "af": "Tydgleuf"
+        "en": "Buy slot",
+        "nl": "Koop-tijdslot",
+        "af": "Koop-tydgleuf"
       },
       "placeholder": {
-        "en": "Slot 1",
-        "nl": "Tijdslot 1",
-        "af": "Tydgleuf 1"
+        "en": "Buy slot 1",
+        "nl": "Koop-tijdslot 1",
+        "af": "Koop-tydgleuf 1"
       }
     },
     {

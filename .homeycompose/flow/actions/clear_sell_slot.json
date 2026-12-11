@@ -5,9 +5,9 @@
     "af": "Vee verkoop-tydgleuf uit"
   },
   "titleFormatted": {
-    "en": "Clear Sell [[slot]]",
-    "nl": "Verkoop [[slot]] wissen",
-    "af": "Vee verkoop [[slot]] uit"
+    "en": "Clear [[slot]]",
+    "nl": "[[slot]] wissen",
+    "af": "Vee [[slot]] uit"
   },
   "hint": {
     "en": "Removes the slot. Discharging to the grid turns off when no Sell slots are left.",
@@ -24,14 +24,14 @@
       "type": "autocomplete",
       "name": "slot",
       "title": {
-        "en": "Slot",
-        "nl": "Tijdslot",
-        "af": "Tydgleuf"
+        "en": "Sell slot",
+        "nl": "Verkoop-tijdslot",
+        "af": "Verkoop-tydgleuf"
       },
       "placeholder": {
-        "en": "Slot 1",
-        "nl": "Tijdslot 1",
-        "af": "Tydgleuf 1"
+        "en": "Sell slot 1",
+        "nl": "Verkoop-tijdslot 1",
+        "af": "Verkoop-tydgleuf 1"
       }
     }
   ]
