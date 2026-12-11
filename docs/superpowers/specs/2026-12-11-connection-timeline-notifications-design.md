@@ -37,8 +37,8 @@ users see outages without building a flow. Someone who finds it noisy can turn i
   `homey.notifications.createNotification({ excerpt })`. Errors are logged, never thrown.
 - Message text lives in `locales/*.json` under `notifications`, using `__name__` for the device name,
   `__reason__` and `__downtime__`:
-  - lost: "**__name__** lost its connection to the inverter (__reason__). The app keeps trying to reconnect."
-  - restored: "**__name__** reconnected to the inverter after __downtime__ min."
+  - lost: "Lost the connection to **__name__** (__reason__). The app keeps trying to reconnect."
+  - restored: "Reconnected to **__name__** after __downtime__ min."
 - README: mention the timeline notifications and the setting.
 - Tests: the notification decision is just "the card fired and the setting isn't off". If it can be
   pulled into a pure helper cheaply, test that; otherwise verify on a real Homey alongside the cards.

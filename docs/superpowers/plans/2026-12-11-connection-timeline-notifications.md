@@ -17,8 +17,8 @@
 - A missing setting (devices paired earlier) counts as on: check `!== false`.
 - Notification errors are logged with `this.error`, never thrown.
 - Copy (en), from `locales/*.json` `notifications.*`:
-  - `connectionLost`: `**__name__** lost its connection to the inverter (__reason__). The app keeps trying to reconnect.`
-  - `connectionRestored`: `**__name__** reconnected to the inverter after __downtime__ min.`
+  - `connectionLost`: `Lost the connection to **__name__** (__reason__). The app keeps trying to reconnect.`
+  - `connectionRestored`: `Reconnected to **__name__** after __downtime__ min.`
 
 ## Review Focus
 
