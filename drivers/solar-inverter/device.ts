@@ -11,7 +11,7 @@ import {
 } from '../../lib/schedule';
 import { userMessage } from '../../lib/errors';
 import { OutageTracker } from '../../lib/connection';
-import { settingsFromSnapshot, settingWrites } from '../../lib/device-settings';
+import { settingsFromSnapshot, settingWrites, touchesInverter } from '../../lib/device-settings';
 import type { Inverter as GivEnergyInverter, InverterSnapshot } from '../../lib/types';
 
 type SlotConfig = InverterSnapshot['schedules']['charge'][number];
@@ -280,6 +280,8 @@ module.exports = class SolarInverterDevice extends Homey.Device {
   }
 
   async onSettings({ newSettings, changedKeys }: { newSettings: Record<string, unknown>; changedKeys: string[] }) {
+    // Settings kept only in Homey (e.g. notifications) save even while the inverter is offline
+    if (!touchesInverter(changedKeys)) return;
     const { inverter } = this;
     if (!inverter) throw new Error('Not connected to inverter');
 

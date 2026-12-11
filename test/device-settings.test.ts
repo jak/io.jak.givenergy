@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { InverterSnapshot, Capabilities } from 'givenergy-modbus' with { 'resolution-mode': 'import' };
-import { modelName, settingsFromSnapshot, settingWrites } from '../lib/device-settings.ts';
+import {
+  modelName, settingsFromSnapshot, settingWrites, touchesInverter,
+} from '../lib/device-settings.ts';
 
 const GEN3: Capabilities = {
   tenSlots: true,
@@ -84,4 +86,16 @@ test('settingWrites rejects unsupported settings before anything is written', ()
 
 test('settingWrites ignores labels and unknown keys', () => {
   assert.deepEqual(settingWrites(['label_model', 'something'], {}, () => true), []);
+});
+
+test('touchesInverter: the notifications setting alone does not need the inverter', () => {
+  assert.equal(touchesInverter(['connection_notifications']), false);
+});
+
+test('touchesInverter: any inverter setting among the changes needs the inverter', () => {
+  assert.equal(touchesInverter(['eco_mode', 'connection_notifications']), true);
+});
+
+test('settingWrites: the notifications setting writes nothing to the inverter', () => {
+  assert.deepEqual(settingWrites(['connection_notifications'], { connection_notifications: false }, () => true), []);
 });

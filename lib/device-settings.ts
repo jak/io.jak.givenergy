@@ -65,6 +65,11 @@ export function settingsFromSnapshot(s: InverterSnapshot): Record<string, string
   return out;
 }
 
+/** Whether any of the changed device settings is stored on the inverter (not just in Homey). */
+export function touchesInverter(changedKeys: readonly string[]): boolean {
+  return changedKeys.some((id) => Object.hasOwn(EDITABLE, id));
+}
+
 /**
  * The library writes for changed device settings, in a fixed order. Throws before any write if
  * one of them isn't supported, so a rejected save changes nothing.
