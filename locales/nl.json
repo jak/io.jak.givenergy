@@ -37,6 +37,8 @@
     "pauseKeptClear": "Uitzetten"
   },
   "notifications": {
-    "deprecatedCards": "GivEnergy 2.0: sommige flowkaarten zijn nu **verouderd** en worden verwijderd in versie 3 van de app. Je flows blijven werken. Zoek kaarten met **(verouderd)** en vervang ze door de nieuwe Koop-, Verkoop- en Pauzekaarten; de hint van elke kaart noemt de vervanger."
+    "deprecatedCards": "GivEnergy 2.0: sommige flowkaarten zijn nu **verouderd** en worden verwijderd in versie 3 van de app. Je flows blijven werken. Zoek kaarten met **(verouderd)** en vervang ze door de nieuwe Koop-, Verkoop- en Pauzekaarten; de hint van elke kaart noemt de vervanger.",
+    "connectionLost": "Verbinding met **__name__** verbroken (__reason__). De app blijft opnieuw verbinden.",
+    "connectionRestored": "Weer verbonden met **__name__** na __downtime__ min."
   }
 }

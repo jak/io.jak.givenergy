@@ -105,6 +105,7 @@ module.exports = class SolarInverterDevice extends Homey.Device {
         this.homey.flow.getDeviceTriggerCard('inverter_connection_lost')
           .trigger(this, { reason })
           .catch(this.error);
+        this.notifyConnection('connectionLost', { reason });
       }
     };
     this.reconnectedHandler = () => {
@@ -114,6 +115,7 @@ module.exports = class SolarInverterDevice extends Homey.Device {
       this.homey.flow.getDeviceTriggerCard('inverter_connection_restored')
         .trigger(this, { downtime })
         .catch(this.error);
+      this.notifyConnection('connectionRestored', { downtime });
     };
 
     inverter.on('data', this.dataHandler);
@@ -277,6 +279,14 @@ module.exports = class SolarInverterDevice extends Homey.Device {
   private connected(): GivEnergyInverter {
     if (!this.inverter) throw new Error('Not connected to inverter');
     return this.inverter;
+  }
+
+  /** Post a connection lost/restored message to the timeline, unless this inverter's setting is off. */
+  private notifyConnection(key: 'connectionLost' | 'connectionRestored', tokens: Record<string, string | number>) {
+    // Devices paired before the setting existed have no value: treat that as on
+    if (this.getSetting('connection_notifications') === false) return;
+    const excerpt = this.homey.__(`notifications.${key}`, { name: this.getName(), ...tokens });
+    this.homey.notifications.createNotification({ excerpt }).catch(this.error);
   }
 
   async onSettings({ newSettings, changedKeys }: { newSettings: Record<string, unknown>; changedKeys: string[] }) {
