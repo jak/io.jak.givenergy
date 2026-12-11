@@ -15,6 +15,7 @@ import {
 import { parseDesiredSchedule } from './lib/schedule-request';
 import { modelName } from './lib/device-settings';
 import { userMessage } from './lib/errors';
+import { OutageTracker } from './lib/connection';
 import { LEGACY_CARDS, type LegacyInverter } from './lib/legacy-cards';
 
 type GivEnergyInverter = Inverter;
@@ -228,14 +229,19 @@ module.exports = class GivEnergyApp extends Homey.App implements GivEnergyAppApi
     this.pending.set(serialNumber, connectPromise);
     try {
       const inverter = await connectPromise;
-      inverter.on('lost', () => this.handleConnectionLost(serialNumber, host));
+      const outage = new OutageTracker();
+      inverter.on('lost', (err: unknown) => {
+        outage.lost(Date.now());
+        this.handleConnectionLost(serialNumber, host, err);
+      });
       // The library's PollManager auto-reconnects on the same inverter object. Log the
       // recovery lifecycle for diagnosability; no re-registration is needed.
       inverter.on('reconnecting', (attempt: number, backoffMs: number) => {
         this.log(`[reconnecting] inverter=${serialNumber} host=${host} attempt=${attempt} backoff=${backoffMs}ms`);
       });
       inverter.on('reconnected', () => {
-        this.log(`[reconnected] inverter=${serialNumber} host=${host}`);
+        const downtime = outage.restored(Date.now());
+        this.log(`[reconnected] inverter=${serialNumber} host=${host}${downtime === null ? '' : ` after=${downtime}min`}`);
       });
       this.connections.set(serialNumber, { inverter, refCount: 1 });
       return inverter;
@@ -255,8 +261,8 @@ module.exports = class GivEnergyApp extends Homey.App implements GivEnergyAppApi
     }
   }
 
-  private handleConnectionLost(serialNumber: string, host: string) {
-    this.error(`[connection-lost] inverter=${serialNumber} host=${host} timestamp=${new Date().toISOString()}`);
+  private handleConnectionLost(serialNumber: string, host: string, err: unknown) {
+    this.error(`[connection-lost] inverter=${serialNumber} host=${host} reason="${userMessage(err)}" timestamp=${new Date().toISOString()}`);
     // Do NOT drop the connection entry: the library's PollManager keeps the same inverter
     // object and auto-reconnects (emitting 'reconnecting'/'reconnected'). Keeping the entry
     // means getInverter() — and therefore the flow action cards — keep working through the
