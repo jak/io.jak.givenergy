@@ -15,6 +15,7 @@ This is an unofficial community app and is not affiliated with, endorsed by, or 
 - Battery and grid energy tracking in Homey's Energy tab
 - Buy, Sell and Pause slots like the GivEnergy app, from flow cards or the Schedules page (Apps → GivEnergy → Configure)
 - Flow cards for eco mode, battery reserve and charge/discharge power, offered only where your inverter supports them
+- Flow triggers for when the connection to the inverter is lost and restored, e.g. after a reboot or network drop
 - Direct local connection via Modbus TCP — no cloud dependency
 
 ## Support

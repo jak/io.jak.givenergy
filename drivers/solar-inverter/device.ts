@@ -10,6 +10,7 @@ import {
   scheduleInverter, setBuySlot, setSellSlot, chargeLimitEnabled,
 } from '../../lib/schedule';
 import { userMessage } from '../../lib/errors';
+import { OutageTracker } from '../../lib/connection';
 import { settingsFromSnapshot, settingWrites } from '../../lib/device-settings';
 import type { Inverter as GivEnergyInverter, InverterSnapshot } from '../../lib/types';
 
@@ -37,6 +38,8 @@ module.exports = class SolarInverterDevice extends Homey.Device {
   private inverter?: GivEnergyInverter;
   private dataHandler?: (snapshot: InverterSnapshot) => void;
   private lostHandler?: (err: unknown) => void;
+  private reconnectedHandler?: () => void;
+  private readonly outage = new OutageTracker();
   private debugHandler?: (msg: string) => void;
   private thresholds?: ThresholdTracker;
   private lastSettingsSyncMs = 0;
@@ -95,13 +98,28 @@ module.exports = class SolarInverterDevice extends Homey.Device {
 
     this.debugHandler = (msg: string) => this.log(`[modbus] ${msg}`);
     this.lostHandler = (err: unknown) => {
-      this.error('Connection lost:', userMessage(err));
+      const reason = userMessage(err);
+      this.error('Connection lost:', reason);
       this.setUnavailable('Connection to inverter lost').catch(this.error);
+      if (this.outage.lost(Date.now())) {
+        this.homey.flow.getDeviceTriggerCard('inverter_connection_lost')
+          .trigger(this, { reason })
+          .catch(this.error);
+      }
+    };
+    this.reconnectedHandler = () => {
+      this.setAvailable().catch(this.error);
+      const downtime = this.outage.restored(Date.now());
+      if (downtime === null) return;
+      this.homey.flow.getDeviceTriggerCard('inverter_connection_restored')
+        .trigger(this, { downtime })
+        .catch(this.error);
     };
 
     inverter.on('data', this.dataHandler);
     inverter.on('debug', this.debugHandler);
     inverter.on('lost', this.lostHandler);
+    inverter.on('reconnected', this.reconnectedHandler);
 
     try {
       const snapshot = inverter.getData();
@@ -287,6 +305,7 @@ module.exports = class SolarInverterDevice extends Homey.Device {
       if (this.dataHandler) this.inverter.removeListener('data', this.dataHandler);
       if (this.debugHandler) this.inverter.removeListener('debug', this.debugHandler);
       if (this.lostHandler) this.inverter.removeListener('lost', this.lostHandler);
+      if (this.reconnectedHandler) this.inverter.removeListener('reconnected', this.reconnectedHandler);
     }
     const { id: serialNumber } = this.getData();
     await this.homey.app.releaseConnection(serialNumber);
