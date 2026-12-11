@@ -37,6 +37,8 @@
     "pauseKeptClear": "Skakel af"
   },
   "notifications": {
-    "deprecatedCards": "GivEnergy 2.0: sommige vloeikaarte is nou **verouderd** en word in weergawe 3 van die app verwyder. Jou vloeie werk steeds. Soek kaarte gemerk **(verouderd)** en vervang hulle met die nuwe Koop-, Verkoop- en Pouse-kaarte; elke kaart se wenk noem die plaasvervanger."
+    "deprecatedCards": "GivEnergy 2.0: sommige vloeikaarte is nou **verouderd** en word in weergawe 3 van die app verwyder. Jou vloeie werk steeds. Soek kaarte gemerk **(verouderd)** en vervang hulle met die nuwe Koop-, Verkoop- en Pouse-kaarte; elke kaart se wenk noem die plaasvervanger.",
+    "connectionLost": "Verbinding met **__name__** verloor (__reason__). Die toep probeer aanhou om weer te koppel.",
+    "connectionRestored": "Weer met **__name__** gekoppel ná __downtime__ min."
   }
 }

@@ -389,6 +389,70 @@
       },
       {
         "title": {
+          "en": "Connection to the inverter was lost",
+          "nl": "Verbinding met de omvormer is verbroken",
+          "af": "Verbinding met die omsetter is verloor"
+        },
+        "hint": {
+          "en": "Fires once when the app stops hearing from the inverter, e.g. after a reboot or a network drop. The app keeps trying to reconnect; \"Connection to the inverter was restored\" fires when it's back.",
+          "nl": "Gaat één keer af wanneer de app niets meer van de omvormer hoort, bijv. na een herstart of netwerkstoring. De app blijft opnieuw verbinden; \"Verbinding met de omvormer is hersteld\" gaat af zodra hij terug is.",
+          "af": "Word een keer geaktiveer wanneer die toep niks meer van die omsetter hoor nie, bv. ná 'n herbegin of 'n netwerkonderbreking. Die toep probeer aanhou om weer te koppel; \"Verbinding met die omsetter is herstel\" word geaktiveer wanneer dit terug is."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=solar-inverter"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden",
+              "af": "Rede"
+            },
+            "example": "connection closed"
+          }
+        ],
+        "id": "inverter_connection_lost"
+      },
+      {
+        "title": {
+          "en": "Connection to the inverter was restored",
+          "nl": "Verbinding met de omvormer is hersteld",
+          "af": "Verbinding met die omsetter is herstel"
+        },
+        "hint": {
+          "en": "Fires once when the app reconnects to the inverter after \"Connection to the inverter was lost\".",
+          "nl": "Gaat één keer af wanneer de app weer verbinding heeft met de omvormer na \"Verbinding met de omvormer is verbroken\".",
+          "af": "Word een keer geaktiveer wanneer die toep weer met die omsetter koppel ná \"Verbinding met die omsetter is verloor\"."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=solar-inverter"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "downtime",
+            "type": "number",
+            "title": {
+              "en": "Downtime (minutes)",
+              "nl": "Uitvaltijd (minuten)",
+              "af": "Onderbrekingstyd (minute)"
+            },
+            "example": 4.2
+          }
+        ],
+        "id": "inverter_connection_restored"
+      },
+      {
+        "title": {
           "en": "House load dropped below a value",
           "nl": "Huisbelasting daalde onder een waarde",
           "af": "Huislading het onder 'n waarde gedaal"
@@ -2677,6 +2741,31 @@
                 "en": "What the battery does outside Buy, Sell and Pause slots: with eco mode on, it covers the house load from the battery and charges from surplus solar.",
                 "nl": "Wat de batterij buiten Koop-, Verkoop- en Pauze-tijdsloten doet: met eco-modus aan dekt de batterij het huisverbruik en laadt ze met overschot aan zonne-energie.",
                 "af": "Wat die battery buite koop-, verkoop- en pouse-tydgleuwe doen: met eko-modus aan dek dit die huis se verbruik uit die battery en laai dit met oortollige sonkrag."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Notifications",
+            "nl": "Meldingen",
+            "af": "Kennisgewings"
+          },
+          "children": [
+            {
+              "id": "connection_notifications",
+              "type": "checkbox",
+              "label": {
+                "en": "Connection lost/restored on the timeline",
+                "nl": "Verbinding verbroken/hersteld op de tijdlijn",
+                "af": "Verbinding verloor/herstel op die tydlyn"
+              },
+              "value": true,
+              "hint": {
+                "en": "Post to the Homey timeline when the connection to this inverter is lost and when it is restored. The flow cards fire either way.",
+                "nl": "Plaats een melding op de Homey-tijdlijn wanneer de verbinding met deze omvormer verbroken en hersteld wordt. De flowkaarten gaan hoe dan ook af.",
+                "af": "Plaas 'n kennisgewing op die Homey-tydlyn wanneer die verbinding met hierdie omsetter verloor en herstel word. Die vloeikaarte word in elk geval geaktiveer."
               }
             }
           ]

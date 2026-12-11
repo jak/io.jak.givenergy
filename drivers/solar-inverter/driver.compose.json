@@ -240,6 +240,31 @@
           }
         }
       ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Notifications",
+        "nl": "Meldingen",
+        "af": "Kennisgewings"
+      },
+      "children": [
+        {
+          "id": "connection_notifications",
+          "type": "checkbox",
+          "label": {
+            "en": "Connection lost/restored on the timeline",
+            "nl": "Verbinding verbroken/hersteld op de tijdlijn",
+            "af": "Verbinding verloor/herstel op die tydlyn"
+          },
+          "value": true,
+          "hint": {
+            "en": "Post to the Homey timeline when the connection to this inverter is lost and when it is restored. The flow cards fire either way.",
+            "nl": "Plaats een melding op de Homey-tijdlijn wanneer de verbinding met deze omvormer verbroken en hersteld wordt. De flowkaarten gaan hoe dan ook af.",
+            "af": "Plaas 'n kennisgewing op die Homey-tydlyn wanneer die verbinding met hierdie omsetter verloor en herstel word. Die vloeikaarte word in elk geval geaktiveer."
+          }
+        }
+      ]
     }
   ]
 }

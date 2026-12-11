@@ -37,6 +37,8 @@
     "pauseKeptClear": "Turn off"
   },
   "notifications": {
-    "deprecatedCards": "GivEnergy 2.0: some flow cards are now **deprecated** and will be removed in version 3 of the app. Your flows still work. Look for cards marked **(deprecated)** and replace them with the new Buy, Sell and Pause cards; each card's hint names its replacement."
+    "deprecatedCards": "GivEnergy 2.0: some flow cards are now **deprecated** and will be removed in version 3 of the app. Your flows still work. Look for cards marked **(deprecated)** and replace them with the new Buy, Sell and Pause cards; each card's hint names its replacement.",
+    "connectionLost": "Lost the connection to **__name__** (__reason__). The app keeps trying to reconnect.",
+    "connectionRestored": "Reconnected to **__name__** after __downtime__ min."
   }
 }

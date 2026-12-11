@@ -1,0 +1,31 @@
+{
+  "title": {
+    "en": "Connection to the inverter was restored",
+    "nl": "Verbinding met de omvormer is hersteld",
+    "af": "Verbinding met die omsetter is herstel"
+  },
+  "hint": {
+    "en": "Fires once when the app reconnects to the inverter after \"Connection to the inverter was lost\".",
+    "nl": "Gaat één keer af wanneer de app weer verbinding heeft met de omvormer na \"Verbinding met de omvormer is verbroken\".",
+    "af": "Word een keer geaktiveer wanneer die toep weer met die omsetter koppel ná \"Verbinding met die omsetter is verloor\"."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=solar-inverter"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "downtime",
+      "type": "number",
+      "title": {
+        "en": "Downtime (minutes)",
+        "nl": "Uitvaltijd (minuten)",
+        "af": "Onderbrekingstyd (minute)"
+      },
+      "example": 4.2
+    }
+  ]
+}
