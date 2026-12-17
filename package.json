@@ -7,9 +7,9 @@
     "test": "tsc -p test && node --test test/*.test.ts"
   },
   "devDependencies": {
-    "@tsconfig/node22": "^22.0.7",
+    "@tsconfig/node22": "^22.0.8",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "eslint": "^8.57.1",
     "eslint-config-athom": "^4.0.2",
     "typescript": "^6.0.3"
